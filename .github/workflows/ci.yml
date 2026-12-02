@@ -9,7 +9,7 @@ jobs:
     runs-on: macos-15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -28,7 +28,7 @@ jobs:
         run: ./scripts/check-words.sh
 
       - name: Upload engine
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: engine-macos
           path: |
@@ -40,7 +40,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload spelling service
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: spelling-service
           path: |
