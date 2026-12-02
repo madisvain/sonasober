@@ -88,7 +88,7 @@ Hyphenated words, abbreviations, and URLs are still split into letter runs. `e-p
 
 ### Layout
 
-`vabamorf` is a submodule pinned to a known commit. The C API in `engine/shim/vabamorf_c.h` is the only surface the rest of the program uses. `sonastik` is Rust and links only that API.
+`vabamorf` is a submodule pinned to a known commit. The C API in `engine/shim/vabamorf_c.h` is the only surface the rest of the program uses. `sonastik` is Rust and links only that API. `service/` is the Swift spelling service and menu bar app. `website/` is the static sonastik.ee dictionary; see `website/README.md`.
 
 ## Eesti keeles
 
@@ -176,4 +176,4 @@ Sidekriipsuga sõnad, lühendid ja veebiaadressid jagatakse ikka tähejadadeks. 
 
 ### Paigutus
 
-`vabamorf` on alammoodul, mis on kinnitatud kindlale commitile. C-liides failis `engine/shim/vabamorf_c.h` on ainus pind, mida ülejäänud programm kasutab. `sonastik` on kirjutatud Rustis ja seob end ainult selle liidesega.
+`vabamorf` on alammoodul, mis on kinnitatud kindlale commitile. C-liides failis `engine/shim/vabamorf_c.h` on ainus pind, mida ülejäänud programm kasutab. `sonastik` on kirjutatud Rustis ja seob end ainult selle liidesega. `service/` on Swiftis kirjutatud õigekirjateenus ja menüüriba rakendus. `website/` on staatiline sõnaraamat sonastik.ee; vaata faili `website/README.md`.
