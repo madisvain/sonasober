@@ -78,7 +78,7 @@ homonym number (pank 1 = bank, pank 2 = mass, pank 3 = cliff).
 website/
 ├── index.html              the page
 ├── app.js                  client-side search
-├── vendor/tailwind.js      Tailwind Play CDN, stored locally
+├── style.css               Tailwind CSS, compiled and committed
 ├── data/
 │   ├── dictionary.jsonl    generated dictionary (JSON Lines, committed, CC BY 4.0)
 │   └── meta.json           dataset metadata (source, license, entry count)
@@ -87,6 +87,15 @@ website/
 │   └── fetch-dictionary.mjs   Ekilex API -> dictionary.jsonl (alternative)
 └── test/
     └── mock-ekilex.mjs       mock Ekilex API for testing the fetch script
+```
+
+## Styles
+
+`style.css` is compiled from the classes in `index.html` and `app.js`. After
+changing a class, regenerate it:
+
+```sh
+npx tailwindcss@3 --content './index.html,./app.js' -o style.css --minify
 ```
 
 ## Run it
