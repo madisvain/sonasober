@@ -8,7 +8,7 @@ description: Look up Estonian words offline (meanings, examples, synonyms, regis
 Two local tools sit in this skill's directory. They answer in milliseconds and work offline.
 
 - `eki.jsonl`: EKI ühendsõnastik, one word per line. The same content Sõnaveeb shows.
-- `sonastik`: the Vabamorf spell checker.
+- `sonasober`: the Vabamorf spell checker.
 
 ## Look up words
 
@@ -43,7 +43,7 @@ If a word has no line, the file may not cover it yet. Then fall back to `https:/
 Run the finished Estonian text's words through the spell checker:
 
 ```sh
-<skill-dir>/sonastik kinnitaja heakskiitmine raamtukogu
+<skill-dir>/sonasober kinnitaja heakskiitmine raamtukogu
 ```
 
 It prints `word -- OK`, or `word -- Vigane, soovitan: …` with suggestions, best first. Punctuation and capitals are fine. It checks spelling and inflected forms, not word choice or grammar.

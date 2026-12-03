@@ -111,7 +111,7 @@ Install the skill for every project:
 ln -s "$PWD/skills/estonian-wording" ~/.claude/skills/estonian-wording
 ```
 
-The skill reads `data/eki/eki.jsonl` and `dist/sonastik` through links, so run `./scripts/build.sh` first.
+The skill reads `data/eki/eki.jsonl` and `dist/sonasober` through links, so run `./scripts/build.sh` first.
 
 Data: EKI ühendsõnastik 2026. Eesti Keele Instituut, Sõnaveeb 2026. https://sonaveeb.ee/collections#dataset-eki (10.11.2026). The converter keeps a selection of the fields and converts them to another format.
 
@@ -228,7 +228,7 @@ Paigalda oskus kõigile projektidele:
 ln -s "$PWD/skills/estonian-wording" ~/.claude/skills/estonian-wording
 ```
 
-Oskus loeb faile `data/eki/eki.jsonl` ja `dist/sonastik` linkide kaudu, nii et käivita enne `./scripts/build.sh`.
+Oskus loeb faile `data/eki/eki.jsonl` ja `dist/sonasober` linkide kaudu, nii et käivita enne `./scripts/build.sh`.
 
 Andmed: EKI ühendsõnastik 2026. Eesti Keele Instituut, Sõnaveeb 2026. https://sonaveeb.ee/collections#dataset-eki (10.11.2026). Teisendaja kasutab valikut väljadest ja teisendab need teise vormingusse.
 
