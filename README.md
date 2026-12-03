@@ -94,6 +94,27 @@ Hyphenated words, abbreviations, and URLs are still split into letter runs. `e-p
 - Startup messages are in Console.app. Filter on `ee.madisvain.estonianspeller`. The menu bar app uses `ee.madisvain.sonasober`.
 - The menu bar icon disappears after login. Allow Sõnasõber under System Settings → General → Login Items, or open `~/Applications/Sonasober.app`.
 
+### Estonian wording for Claude
+
+`skills/estonian-wording` is a Claude Code skill. It lets Claude look up Estonian words offline in EKI's ühendsõnastik and spell-check text with `sonastik`, instead of fetching sonaveeb.ee.
+
+The dictionary comes from EKI as JSON export files. They are not in the repository. Put them in `data/eki/raw/`, then build `data/eki/eki.jsonl` (one word per line: definitions, examples, synonyms, register, notes):
+
+```sh
+python3 scripts/convert-ekilex.py
+python3 scripts/test-convert-ekilex.py
+```
+
+Install the skill for every project:
+
+```sh
+ln -s "$PWD/skills/estonian-wording" ~/.claude/skills/estonian-wording
+```
+
+The skill reads `data/eki/eki.jsonl` and `dist/sonasober` through links, so run `./scripts/build.sh` first.
+
+Data: EKI ühendsõnastik 2026. Eesti Keele Instituut, Sõnaveeb 2026. https://sonaveeb.ee/collections#dataset-eki (10.11.2026). The converter keeps a selection of the fields and converts them to another format.
+
 ### Layout
 
 `vabamorf` is a submodule pinned to a known commit. The C API in `engine/shim/vabamorf_c.h` is the only surface the rest of the program uses. `sonasober` is Rust and links only that API. `service/` is the Swift spelling service and menu bar app.
@@ -189,6 +210,27 @@ Sidekriipsuga sõnad, lühendid ja veebiaadressid jagatakse ikka tähejadadeks. 
 - macOS ütleb, et pakett on tundmatult arendajalt või rikutud. Käivita `install-dev.sh` uuesti. See eemaldab `com.apple.quarantine` ja allkirjastab paketi ad-hoc.
 - Käivituslogid on rakenduses Console. Filtreeri `ee.madisvain.estonianspeller`. Menüüribal rakendus kasutab `ee.madisvain.sonasober`.
 - Menüüriba ikoon kaob pärast sisselogimist. Luba Sõnasõber jaotises Süsteemi seaded → Üldine → Sisselogimisüksused või ava `~/Applications/Sonasober.app`.
+
+### Eesti keele sõnavalik Claude'ile
+
+`skills/estonian-wording` on Claude Code'i oskus. Sellega otsib Claude eesti sõnu võrguühenduseta EKI ühendsõnastikust ja kontrollib teksti õigekirja programmiga `sonastik`, selle asemel et sonaveeb.ee lehti alla laadida.
+
+Sõnastik tuleb EKI-st JSON-ekspordifailidena. Need ei ole hoidlas. Pane need kausta `data/eki/raw/` ja ehita fail `data/eki/eki.jsonl` (üks sõna rea kohta: tähendused, näited, sünonüümid, register, märkused):
+
+```sh
+python3 scripts/convert-ekilex.py
+python3 scripts/test-convert-ekilex.py
+```
+
+Paigalda oskus kõigile projektidele:
+
+```sh
+ln -s "$PWD/skills/estonian-wording" ~/.claude/skills/estonian-wording
+```
+
+Oskus loeb faile `data/eki/eki.jsonl` ja `dist/sonasober` linkide kaudu, nii et käivita enne `./scripts/build.sh`.
+
+Andmed: EKI ühendsõnastik 2026. Eesti Keele Instituut, Sõnaveeb 2026. https://sonaveeb.ee/collections#dataset-eki (10.11.2026). Teisendaja kasutab valikut väljadest ja teisendab need teise vormingusse.
 
 ### Paigutus
 

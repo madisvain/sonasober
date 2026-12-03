@@ -27,6 +27,9 @@ jobs:
       - name: Test
         run: ./scripts/check-words.sh
 
+      - name: Test EKI converter
+        run: python3 scripts/test-convert-ekilex.py
+
       - name: Upload engine
         uses: actions/upload-artifact@v7
         with:
