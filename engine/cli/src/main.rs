@@ -239,7 +239,20 @@ fn run() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+#[cfg(unix)]
+unsafe extern "C" {
+    fn signal(signum: std::ffi::c_int, handler: usize) -> usize;
+}
+
 fn main() -> ExitCode {
+    // Rust ignores SIGPIPE, so `sonastik --forms x | head` would panic on a
+    // closed pipe. Restore the default: the process ends quietly.
+    #[cfg(unix)]
+    unsafe {
+        const SIGPIPE: std::ffi::c_int = 13;
+        const SIG_DFL: usize = 0;
+        signal(SIGPIPE, SIG_DFL);
+    }
     run()
 }
 
