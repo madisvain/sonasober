@@ -1,5 +1,5 @@
 #!/bin/bash
-# Install EstonianSpeller.service and the Sõnastik menu bar app for the current user.
+# Install EstonianSpeller.service and the Sõnasõber menu bar app for the current user.
 # No admin password.
 set -euo pipefail
 
@@ -20,8 +20,8 @@ src="$(find_bundle EstonianSpeller.service)" || {
 	echo "install-dev: EstonianSpeller.service not found. Run ./scripts/build.sh, or unzip the spelling-service artifact and run this script there." >&2
 	exit 1
 }
-app_src="$(find_bundle Sonastik.app)" || {
-	echo "install-dev: Sonastik.app not found. Run ./scripts/build.sh, or unzip the spelling-service artifact and run this script there." >&2
+app_src="$(find_bundle Sonasober.app)" || {
+	echo "install-dev: Sonasober.app not found. Run ./scripts/build.sh, or unzip the spelling-service artifact and run this script there." >&2
 	exit 1
 }
 
@@ -42,27 +42,37 @@ fi
 
 app_dest="${HOME}/Applications"
 mkdir -p "${app_dest}"
-if pgrep -x Sonastik >/dev/null 2>&1; then
-	pkill -x Sonastik || true
+
+# The menu bar app was called Sonastik.app before the rename. Retire it.
+old_app="${app_dest}/Sonastik.app"
+if [[ -d "${old_app}" ]]; then
+	"${old_app}/Contents/MacOS/Sonastik" --unregister 2>/dev/null || true
+	pkill -x Sonastik 2>/dev/null || true
+	rm -rf "${old_app}"
+	echo "Removed the old ${old_app}"
 fi
-rm -rf "${app_dest}/Sonastik.app"
-ditto "${app_src}" "${app_dest}/Sonastik.app"
-xattr -dr com.apple.quarantine "${app_dest}/Sonastik.app" || true
-chmod +x "${app_dest}/Sonastik.app/Contents/MacOS/Sonastik"
-if ! codesign --verify "${app_dest}/Sonastik.app" >/dev/null 2>&1; then
-	codesign --force --sign - "${app_dest}/Sonastik.app"
+
+if pgrep -x Sonasober >/dev/null 2>&1; then
+	pkill -x Sonasober || true
+fi
+rm -rf "${app_dest}/Sonasober.app"
+ditto "${app_src}" "${app_dest}/Sonasober.app"
+xattr -dr com.apple.quarantine "${app_dest}/Sonasober.app" || true
+chmod +x "${app_dest}/Sonasober.app/Contents/MacOS/Sonasober"
+if ! codesign --verify "${app_dest}/Sonasober.app" >/dev/null 2>&1; then
+	codesign --force --sign - "${app_dest}/Sonasober.app"
 fi
 
 /System/Library/CoreServices/pbs -update
-open -g "${app_dest}/Sonastik.app"
+open -g "${app_dest}/Sonasober.app"
 
 cat <<EOF
 Installed ${dest}/EstonianSpeller.service
-Installed ${app_dest}/Sonastik.app
+Installed ${app_dest}/Sonasober.app
 
 The menu bar shows ET or EN. Open it to choose a language from the Spelling
 Set Up list. The first four are in the menu, and the rest are under More.
-The menu also shows whether Sõnastik is running and which version is installed.
+The menu also shows whether Sõnasõber is running and which version is installed.
 
 If macOS asks before the icon stays after login, allow it in:
   System Settings → General → Login Items
@@ -70,6 +80,6 @@ If macOS asks before the icon stays after login, allow it in:
 The spelling language is also in:
   System Settings → Keyboard → Text Input → Spelling
 
-The entry is Estonian, vendor Sonastik (language et). macOS picks the exact label.
+The entry is Estonian, vendor Sonasober (language et). macOS picks the exact label.
 An already-open window can keep the dictionary it started with. A new window follows the menu.
 EOF

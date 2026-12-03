@@ -26,9 +26,9 @@ struct ServiceStatus: Equatable {
 
     var presenceLabel: String {
         switch presence {
-        case .notInstalled: "Sõnastik is not installed"
-        case .notRunning: "Sõnastik is not running"
-        case .running: "Sõnastik is running"
+        case .notInstalled: "Sõnasõber is not installed"
+        case .notRunning: "Sõnasõber is not running"
+        case .running: "Sõnasõber is running"
         }
     }
 
@@ -51,7 +51,7 @@ struct ServiceStatus: Equatable {
 
     /// Tooltip: product name, whether the background speller is running, then the version.
     var tooltip: String {
-        var parts = ["Sõnastik"]
+        var parts = ["Sõnasõber"]
         switch presence {
         case .running: parts.append("running")
         case .notRunning: parts.append("not running")
@@ -89,7 +89,7 @@ struct ServiceStatus: Equatable {
         return ServiceStatus(
             presence: isRunning ? .running : .notRunning,
             marketingVersion: info["CFBundleShortVersionString"],
-            engineVersion: info["SonastikEngineVersion"])
+            engineVersion: info["SonasoberEngineVersion"])
     }
 
     static func loadInstalled(isRunning: Bool) -> ServiceStatus {
@@ -99,7 +99,7 @@ struct ServiceStatus: Equatable {
         if exists {
             let plistURL = bundle.appendingPathComponent("Contents/Info.plist")
             if let raw = NSDictionary(contentsOf: plistURL) {
-                for key in ["CFBundleShortVersionString", "SonastikEngineVersion"] {
+                for key in ["CFBundleShortVersionString", "SonasoberEngineVersion"] {
                     if let value = raw[key] as? String {
                         info[key] = value
                     }

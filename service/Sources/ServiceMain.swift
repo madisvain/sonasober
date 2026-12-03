@@ -25,8 +25,8 @@ enum ServiceMain {
         retainedDelegate = delegate
         let server = NSSpellServer()
         server.delegate = delegate
-        guard server.registerLanguage("et", byVendor: "Sonastik") else {
-            log.error("registerLanguage failed for et / Sonastik")
+        guard server.registerLanguage("et", byVendor: "Sonasober") else {
+            log.error("registerLanguage failed for et / Sonasober")
             exit(1)
         }
         server.run()

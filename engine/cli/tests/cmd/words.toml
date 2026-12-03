@@ -1,4 +1,4 @@
-bin.name = "sonastik"
+bin.name = "sonasober"
 args = [
     "--dict",
     "et.dct",
