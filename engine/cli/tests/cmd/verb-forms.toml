@@ -1,0 +1,48 @@
+bin.name = "sonasober"
+args = [
+    "--dict",
+    "et.dct",
+    "--forms",
+    "olema",
+]
+status.code = 0
+stdout = """
+olema V
+  ma      olema
+  mas     olemas
+  mast    olemast
+  mata    olemata
+  maks    olemaks
+  da      olla
+  des     olles
+  n       olen
+  d       oled
+  b       on
+  me      oleme
+  te      olete
+  vad     on
+  sin     olin
+  s       oli
+  sime    olime
+  site    olite
+  sid     olid
+  ksin    oleksin
+  ks      oleks
+  o       ole
+  ge      olge
+  gu      olgu
+  nud     olnud
+  tud     oldud
+  takse   ollakse
+  ti      oldi
+  tav     oldav
+  v       olev
+  vat     olevat
+  nuks    olnuks
+  tuks    olduks
+  tagu    oldagu
+  neg o   pole
+"""
+
+[fs]
+cwd = "."

@@ -39,6 +39,24 @@ VM_API int vm_spell(vm_speller *speller, const char *word_utf8);
  */
 VM_API int vm_suggest(vm_speller *speller, const char *word_utf8, char ***out, int *count);
 
+/* Morphological analysis. Writes one UTF-8 line per reading, tab-separated:
+ * lemma, ending, clitic, part of speech (one letter), form (e.g. "sg ill").
+ * The lemma keeps Vabamorf's compound markers ("raamatu_kogu"). Free with
+ * vm_free_suggestions. Returns 0 on success, including no readings, <0 on error.
+ */
+VM_API int vm_analyze(vm_speller *speller, const char *word_utf8, char ***out, int *count);
+
+/* Generates the word forms of a lemma: pos is a one-letter part of speech
+ * ("S", "V", ...; "" for any) and form a Vabamorf form code ("sg ill",
+ * "pl p", "sin", ...). hint is the singular genitive that picks one paradigm
+ * ("palga" for palk, salary) or NULL/"" for all. Writes the forms, variants
+ * included, as a UTF-8 list freed with vm_free_suggestions. Returns 0 on
+ * success, <0 on error.
+ */
+VM_API int vm_synthesize(vm_speller *speller, const char *lemma_utf8, const char *pos_utf8,
+	const char *form_utf8, const char *hint_utf8, char ***out, int *count);
+
+/* Frees a list from vm_suggest, vm_analyze or vm_synthesize. */
 VM_API void vm_free_suggestions(char **list, int count);
 
 /* Safe on NULL. Swallows engine exceptions raised while closing. */

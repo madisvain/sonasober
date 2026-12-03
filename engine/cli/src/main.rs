@@ -12,7 +12,7 @@ mod ffi;
 #[derive(Parser)]
 #[command(
     name = "sonasober",
-    about = "Check Estonian spelling with Vabamorf",
+    about = "Check Estonian spelling, analyse words and generate word forms with Vabamorf",
     disable_version_flag = true
 )]
 struct Cli {
@@ -24,7 +24,40 @@ struct Cli {
     #[arg(long)]
     dict: Option<String>,
 
+    /// Print each word's lemma, part of speech and form instead of checking it.
+    #[arg(long, conflicts_with = "forms")]
+    analyze: bool,
+
+    /// Print every form of each word's lemma (cases, or verb forms).
+    #[arg(long)]
+    forms: bool,
+
+    /// With --forms: the singular genitive that picks one paradigm, such as palga.
+    #[arg(long, requires = "forms")]
+    hint: Option<String>,
+
     words: Vec<String>,
+}
+
+/// Vabamorf form codes, in the order a grammar table lists them.
+const NOUN_FORMS: &[&str] = &[
+    "sg n", "sg g", "sg p", "adt", "sg ill", "sg in", "sg el", "sg all", "sg ad", "sg abl",
+    "sg tr", "sg ter", "sg es", "sg ab", "sg kom", "pl n", "pl g", "pl p", "pl ill", "pl in",
+    "pl el", "pl all", "pl ad", "pl abl", "pl tr", "pl ter", "pl es", "pl ab", "pl kom",
+];
+const VERB_FORMS: &[&str] = &[
+    "ma", "mas", "mast", "mata", "maks", "da", "des", "n", "d", "b", "me", "te", "vad", "sin", "s",
+    "sime", "site", "sid", "ksin", "ks", "o", "ge", "gu", "nud", "tud", "takse", "ti", "tav", "v",
+    "vat", "nuks", "tuks", "tagu", "neg o",
+];
+
+/// Form codes for a part of speech. Uninflected words have none.
+fn forms_for(pos: &str) -> &'static [&'static str] {
+    match pos {
+        "V" => VERB_FORMS,
+        "S" | "H" | "A" | "C" | "U" | "N" | "O" | "P" => NOUN_FORMS,
+        _ => &[],
+    }
 }
 
 struct DictionaryQuery<'a> {
@@ -88,6 +121,56 @@ fn check_word(speller: &ffi::Speller, word: &str) -> Result<(), ffi::CheckFailur
     Ok(())
 }
 
+fn analyze_word(speller: &ffi::Speller, word: &str) -> Result<(), ffi::CheckFailure> {
+    let c_word = CString::new(word).map_err(|_| ffi::CheckFailure::Analyze)?;
+    let readings = speller.analyze(&c_word)?;
+    if readings.is_empty() {
+        println!("{word} -- tundmatu");
+        return Ok(());
+    }
+    let readings: Vec<String> = readings
+        .iter()
+        .map(|r| format!("{} {} {}", r.lemma, r.pos, r.form))
+        .collect();
+    println!("{word} -- {}", readings.join("; "));
+    Ok(())
+}
+
+fn print_forms(speller: &ffi::Speller, word: &str, hint: &str) -> Result<(), ffi::CheckFailure> {
+    let c_word = CString::new(word).map_err(|_| ffi::CheckFailure::Analyze)?;
+    let c_hint = CString::new(hint).map_err(|_| ffi::CheckFailure::Synthesize)?;
+    let readings = speller.analyze(&c_word)?;
+    if readings.is_empty() {
+        println!("{word} -- tundmatu");
+        return Ok(());
+    }
+    let mut lemmas: Vec<(String, String)> = Vec::new();
+    for reading in &readings {
+        let key = (reading.lemma.clone(), reading.pos.clone());
+        if !forms_for(&key.1).is_empty() && !lemmas.contains(&key) {
+            lemmas.push(key);
+        }
+    }
+    if lemmas.is_empty() {
+        let first = &readings[0];
+        println!("{} {} -- muutumatu", first.lemma, first.pos);
+        return Ok(());
+    }
+    for (lemma, pos) in lemmas {
+        println!("{lemma} {pos}");
+        let c_lemma = CString::new(lemma.as_str()).map_err(|_| ffi::CheckFailure::Synthesize)?;
+        let c_pos = CString::new(pos.as_str()).map_err(|_| ffi::CheckFailure::Synthesize)?;
+        for form in forms_for(&pos) {
+            let c_form = CString::new(*form).map_err(|_| ffi::CheckFailure::Synthesize)?;
+            let words = speller.synthesize(&c_lemma, &c_pos, &c_form, &c_hint)?;
+            if !words.is_empty() {
+                println!("  {form:<7} {}", words.join(", "));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn run() -> ExitCode {
     let cli = Cli::parse();
     if cli.version {
@@ -133,11 +216,21 @@ fn run() -> ExitCode {
         }
     };
 
+    let hint = cli.hint.as_deref().unwrap_or("");
     for word in &cli.words {
-        if let Err(failure) = check_word(&speller, word) {
+        let result = if cli.analyze {
+            analyze_word(&speller, word)
+        } else if cli.forms {
+            print_forms(&speller, word, hint)
+        } else {
+            check_word(&speller, word)
+        };
+        if let Err(failure) = result {
             let verb = match failure {
                 ffi::CheckFailure::Spell => "check",
                 ffi::CheckFailure::Suggest => "suggest for",
+                ffi::CheckFailure::Analyze => "analyze",
+                ffi::CheckFailure::Synthesize => "generate forms for",
             };
             eprintln!("sonasober: cannot {verb} '{word}'");
             return ExitCode::from(1);
@@ -146,7 +239,20 @@ fn run() -> ExitCode {
     ExitCode::SUCCESS
 }
 
+#[cfg(unix)]
+unsafe extern "C" {
+    fn signal(signum: std::ffi::c_int, handler: usize) -> usize;
+}
+
 fn main() -> ExitCode {
+    // Rust ignores SIGPIPE, so `sonasober --forms x | head` would panic on a
+    // closed pipe. Restore the default: the process ends quietly.
+    #[cfg(unix)]
+    unsafe {
+        const SIGPIPE: std::ffi::c_int = 13;
+        const SIG_DFL: usize = 0;
+        signal(SIGPIPE, SIG_DFL);
+    }
     run()
 }
 
@@ -200,6 +306,25 @@ mod tests {
         })
         .unwrap();
         assert_eq!(path, PathBuf::from("/beside/et.dct"));
+    }
+
+    #[test]
+    fn reading_strips_compound_markers_and_completes_verbs() {
+        let noun = ffi::Reading::parse("raamatu_kogu\t0\t\tS\tadt").unwrap();
+        assert_eq!(
+            (noun.lemma.as_str(), noun.pos.as_str(), noun.form.as_str()),
+            ("raamatukogu", "S", "adt")
+        );
+        let verb = ffi::Reading::parse("kirjuta\tsime\t\tV\tsime").unwrap();
+        assert_eq!(verb.lemma, "kirjutama");
+        assert!(ffi::Reading::parse("broken").is_none());
+    }
+
+    #[test]
+    fn only_inflecting_words_have_forms() {
+        assert_eq!(forms_for("V").first(), Some(&"ma"));
+        assert_eq!(forms_for("S").len(), 29);
+        assert!(forms_for("D").is_empty());
     }
 
     #[test]

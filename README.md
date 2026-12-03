@@ -39,6 +39,14 @@ cd sonasober
 
 The first suggestion is `kõrgharidus`. `./dist/sonasober --version` prints the Vabamorf commit baked into the library.
 
+`--analyze` prints a word's lemma, part of speech and form, and `--forms` prints every form of a word's lemma:
+
+```sh
+./dist/sonasober --analyze raamatukokku    # raamatukokku -- raamatukogu S adt
+./dist/sonasober --forms kirjutama         # kirjutama V, then ma, mas, …, sime kirjutasime, …
+./dist/sonasober --forms --hint palga palk # one paradigm: palk (salary), not palk (log)
+```
+
 `sonasober` looks for the dictionary in this order:
 
 1. `--dict PATH`
@@ -126,6 +134,14 @@ cd sonasober
 ```
 
 Esimene soovitus on `kõrgharidus`. `./dist/sonasober --version` trükib Vabamorfi commiti, millega teek kompileeriti.
+
+`--analyze` trükib sõna algvormi, sõnaliigi ja vormi ning `--forms` trükib sõna algvormi kõik vormid:
+
+```sh
+./dist/sonasober --analyze raamatukokku    # raamatukokku -- raamatukogu S adt
+./dist/sonasober --forms kirjutama         # kirjutama V, seejärel ma, mas, …, sime kirjutasime, …
+./dist/sonasober --forms --hint palga palk # üks muuttüüp: palk (töötasu), mitte palk (puu)
+```
 
 `sonasober` otsib sõnastikku selles järjekorras:
 
