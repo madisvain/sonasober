@@ -245,7 +245,7 @@ unsafe extern "C" {
 }
 
 fn main() -> ExitCode {
-    // Rust ignores SIGPIPE, so `sonastik --forms x | head` would panic on a
+    // Rust ignores SIGPIPE, so `sonasober --forms x | head` would panic on a
     // closed pipe. Restore the default: the process ends quietly.
     #[cfg(unix)]
     unsafe {
