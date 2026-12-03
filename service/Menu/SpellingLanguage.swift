@@ -30,7 +30,7 @@ struct SpellingPayload: Equatable {
 }
 
 enum SpellingLanguage {
-    static let estonian = SpellServer(language: "et", vendor: "Sonastik")
+    static let estonian = SpellServer(language: "et", vendor: "Sonasober")
 
     static func isEstonian(_ languageCode: String) -> Bool {
         languageCode == "et" || languageCode.hasPrefix("et_") || languageCode.hasPrefix("et-")
@@ -65,7 +65,7 @@ enum SpellingLanguage {
     }
 
     /// Native language name, with the vendor when it is not Apple.
-    /// `et` / Sonastik is "Eesti (Sonastik)". `en_GB` / Apple is "English (United Kingdom)".
+    /// `et` / Sonasober is "Eesti (Sonasober)". `en_GB` / Apple is "English (United Kingdom)".
     static func menuTitle(for server: SpellServer) -> String {
         let locale = Locale(identifier: server.language)
         let raw = locale.localizedString(forIdentifier: server.language) ?? server.language
@@ -89,7 +89,7 @@ enum SpellingLanguage {
             identifiesLanguagesAutomatically: false)
     }
 
-    /// Keep every vendor the user already chose, and pin Estonian to Sonastik.
+    /// Keep every vendor the user already chose, and pin Estonian to Sonasober.
     static func mergedVendors(_ existing: [String: String]) -> [String: String] {
         var vendors = existing
         vendors["et"] = estonian.vendor

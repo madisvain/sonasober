@@ -8,20 +8,20 @@ final class MenuTests: XCTestCase {
     func testEstonianPayload() {
         let payload = SpellingLanguage.payload(for: SpellingLanguage.estonian)
         XCTAssertEqual(payload.language, "et")
-        XCTAssertEqual(payload.vendor, "Sonastik")
+        XCTAssertEqual(payload.vendor, "Sonasober")
         XCTAssertFalse(payload.identifiesLanguagesAutomatically)
-        XCTAssertEqual(payload.kbSpellingLanguage["KB_SpellingLanguage"] as? [String], ["et", "Sonastik"])
+        XCTAssertEqual(payload.kbSpellingLanguage["KB_SpellingLanguage"] as? [String], ["et", "Sonasober"])
         XCTAssertEqual(payload.kbSpellingLanguage["KB_SpellingLanguageIsAutomatic"] as? Bool, false)
     }
 
     func testServersKeepTheSetUpOrder() {
         let servers = SpellingLanguage.servers(from: [
-            ["et", "Sonastik"],
+            ["et", "Sonasober"],
             ["en_GB"],
             ["en_US", "Apple"],
         ])
         XCTAssertEqual(servers, [
-            SpellServer(language: "et", vendor: "Sonastik"),
+            SpellServer(language: "et", vendor: "Sonasober"),
             SpellServer(language: "en_US", vendor: "Apple"),
         ])
     }
@@ -42,8 +42,8 @@ final class MenuTests: XCTestCase {
 
     func testMenuTitles() {
         XCTAssertEqual(
-            SpellingLanguage.menuTitle(for: SpellServer(language: "et", vendor: "Sonastik")),
-            "Eesti (Sonastik)")
+            SpellingLanguage.menuTitle(for: SpellServer(language: "et", vendor: "Sonasober")),
+            "Eesti (Sonasober)")
         XCTAssertEqual(
             SpellingLanguage.menuTitle(for: SpellServer(language: "en_GB", vendor: "Apple")),
             "English (United Kingdom)")
@@ -53,9 +53,9 @@ final class MenuTests: XCTestCase {
     }
 
     func testCurrentMatchUsesLanguageAndVendor() {
-        let vendors = ["et": "Sonastik", "en_GB": "Apple"]
+        let vendors = ["et": "Sonasober", "en_GB": "Apple"]
         XCTAssertTrue(SpellingLanguage.isCurrent(
-            SpellServer(language: "et", vendor: "Sonastik"),
+            SpellServer(language: "et", vendor: "Sonasober"),
             language: "et",
             vendors: vendors))
         XCTAssertFalse(SpellingLanguage.isCurrent(
@@ -71,7 +71,7 @@ final class MenuTests: XCTestCase {
     func testMergedVendorsKeepExistingEntries() {
         let vendors = SpellingLanguage.mergedVendors(["en_GB": "Apple", "et": "Other"])
         XCTAssertEqual(vendors["en_GB"], "Apple")
-        XCTAssertEqual(vendors["et"], "Sonastik")
+        XCTAssertEqual(vendors["et"], "Sonasober")
     }
 
     func testStatusTitle() {
@@ -87,11 +87,11 @@ final class MenuTests: XCTestCase {
             isRunning: true,
             info: [
                 "CFBundleShortVersionString": "1.0",
-                "SonastikEngineVersion": "vabamorf abc",
+                "SonasoberEngineVersion": "vabamorf abc",
             ])
-        XCTAssertEqual(status.presenceLabel, "Sõnastik is running")
+        XCTAssertEqual(status.presenceLabel, "Sõnasõber is running")
         XCTAssertEqual(status.versionLines, ["Version 1.0", "vabamorf abc"])
-        XCTAssertEqual(status.tooltip, "Sõnastik · running · 1.0 · vabamorf abc")
+        XCTAssertEqual(status.tooltip, "Sõnasõber · running · 1.0 · vabamorf abc")
     }
 
     func testEngineLabelShortensAFullCommit() {
@@ -103,10 +103,10 @@ final class MenuTests: XCTestCase {
             isRunning: true,
             info: [
                 "CFBundleShortVersionString": "1.0",
-                "SonastikEngineVersion": full,
+                "SonasoberEngineVersion": full,
             ])
         XCTAssertEqual(status.versionLines, ["Version 1.0", "Vabamorf a1defeb"])
-        XCTAssertEqual(status.tooltip, "Sõnastik · running · 1.0 · \(full)")
+        XCTAssertEqual(status.tooltip, "Sõnasõber · running · 1.0 · \(full)")
     }
 
     func testMissingBundleIsNotInstalled() {
@@ -114,7 +114,7 @@ final class MenuTests: XCTestCase {
             "CFBundleShortVersionString": "1.0",
         ])
         XCTAssertEqual(status.presence, .notInstalled)
-        XCTAssertEqual(status.presenceLabel, "Sõnastik is not installed")
+        XCTAssertEqual(status.presenceLabel, "Sõnasõber is not installed")
         XCTAssertEqual(status.versionLines, ["Not installed"])
         XCTAssertFalse(status.canStart)
     }
@@ -130,7 +130,7 @@ final class MenuTests: XCTestCase {
     func testPresentBundleThatIsStopped() {
         let status = ServiceStatus.make(bundleExists: true, isRunning: false, info: [:])
         XCTAssertEqual(status.presence, .notRunning)
-        XCTAssertEqual(status.presenceLabel, "Sõnastik is not running")
+        XCTAssertEqual(status.presenceLabel, "Sõnasõber is not running")
         XCTAssertTrue(status.canStart)
         XCTAssertEqual(status.versionLines, ["Version unknown"])
     }

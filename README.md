@@ -1,8 +1,8 @@
-# sonastik-speller
+# Sõnasõber
 
 Estonian spelling for macOS, using Filosoft's [Vabamorf](https://github.com/Filosoft/vabamorf) engine.
 
-The build produces a universal `libvabamorf.dylib`, a `sonastik` command, `EstonianSpeller.service`, and `Sonastik.app`. The service is a background app with no window. The menu bar app shows **ET** or **EN** and switches the spelling language. After the service is installed, System Settings lists Estonian from Sonastik, and TextEdit, Notes, Safari, and Chrome underline Estonian misspellings. Firefox and Microsoft Word use their own checkers and will not use this one.
+The build produces a universal `libvabamorf.dylib`, a `sonasober` command, `EstonianSpeller.service`, and `Sonasober.app`. The service is a background app with no window. The menu bar app shows **ET** or **EN** and switches the spelling language. After the service is installed, System Settings lists Estonian from Sonasober, and TextEdit, Notes, Safari, and Chrome underline Estonian misspellings. Firefox and Microsoft Word use their own checkers and will not use this one.
 
 Our code is LGPL-2.1-or-later. See `NOTICE.md` for the Vabamorf license and the dictionary.
 
@@ -13,8 +13,8 @@ Our code is LGPL-2.1-or-later. See `NOTICE.md` for the Vabamorf license and the 
 You need macOS 13 or newer, the Xcode command-line tools, CMake, stable Rust, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
-git clone --recurse-submodules https://github.com/madisvain/sonastik-speller.git
-cd sonastik-speller
+git clone --recurse-submodules https://github.com/madisvain/sonasober.git
+cd sonasober
 ./scripts/build.sh
 ./scripts/check-words.sh
 ```
@@ -23,30 +23,30 @@ cd sonastik-speller
 
 `./scripts/build.sh` writes `dist/`:
 
-- `sonastik`, the command-line checker
+- `sonasober`, the command-line checker
 - `libvabamorf.dylib`, the engine (Apple Silicon and Intel)
 - `et.dct`, the spelling dictionary
-- `LICENSE`, `NOTICE.md`, and `THIRD-PARTY.md` (license notices for the Rust crates linked into `sonastik`)
+- `LICENSE`, `NOTICE.md`, and `THIRD-PARTY.md` (license notices for the Rust crates linked into `sonasober`)
 - `EstonianSpeller.service`, the background spelling service
-- `Sonastik.app`, the menu bar switch
+- `Sonasober.app`, the menu bar switch
 - `install-dev.sh` and `uninstall.sh`
 
 ### Check a word
 
 ```sh
-./dist/sonastik kõrgaridus
+./dist/sonasober kõrgaridus
 ```
 
-The first suggestion is `kõrgharidus`. `./dist/sonastik --version` prints the Vabamorf commit baked into the library.
+The first suggestion is `kõrgharidus`. `./dist/sonasober --version` prints the Vabamorf commit baked into the library.
 
-`sonastik` looks for the dictionary in this order:
+`sonasober` looks for the dictionary in this order:
 
 1. `--dict PATH`
 2. the `VABAMORF_DICT` environment variable
 3. `et.dct` in the current directory
-4. `et.dct` next to the `sonastik` binary
+4. `et.dct` next to the `sonasober` binary
 
-The build copies the dictionary next to `dist/sonastik`, so the command above needs no extra path. A missing dictionary prints an error and exits with status 1. A misspelled word is still a successful run: the process exits 0 and prints suggestions.
+The build copies the dictionary next to `dist/sonasober`, so the command above needs no extra path. A missing dictionary prints an error and exits with status 1. A misspelled word is still a successful run: the process exits 0 and prints suggestions.
 
 ### Download a build
 
@@ -54,24 +54,24 @@ GitHub Actions builds the same `dist/` directory on every push and pull request.
 
 ```sh
 xattr -dr com.apple.quarantine .
-./sonastik kõrgaridus
+./sonasober kõrgaridus
 ```
 
 The command-line artifact is ad-hoc signed at most, and it is not notarized. macOS may warn about a download that is not from an identified developer. That warning goes away in the signed-installer milestone. Clearing the quarantine flag is enough to run the command.
 
 ### Install the spelling service
 
-The service has no window and no dock icon. macOS draws the underline and the suggestion menu. `Sonastik.app` is a second app: a menu bar item, not a package. From a checkout, after `./scripts/build.sh`:
+The service has no window and no dock icon. macOS draws the underline and the suggestion menu. `Sonasober.app` is a second app: a menu bar item, not a package. From a checkout, after `./scripts/build.sh`:
 
 ```sh
 ./scripts/install-dev.sh
 ```
 
-GitHub Actions also uploads a `spelling-service` artifact. Unzip it and run `./install-dev.sh` in that directory. The script copies `EstonianSpeller.service` to `~/Library/Services/` and `Sonastik.app` to `~/Applications/` for the current user, clears the quarantine flag, re-signs a copy ad hoc if the signature did not survive the copy, and asks macOS to rescan services. It does not ask for an admin password. It does not write to the system `/Applications` folder or to `/Library`.
+GitHub Actions also uploads a `spelling-service` artifact. Unzip it and run `./install-dev.sh` in that directory. The script copies `EstonianSpeller.service` to `~/Library/Services/` and `Sonasober.app` to `~/Applications/` for the current user, clears the quarantine flag, re-signs a copy ad hoc if the signature did not survive the copy, and asks macOS to rescan services. It does not ask for an admin password. It does not write to the system `/Applications` folder or to `/Library`.
 
-The menu bar then shows **ET** or **EN**. Open it and choose a language from the Spelling Set Up list. The first four are in the menu. The rest are under **More**. The menu also says whether Sõnastik is running and shows the installed version (`Version 1.0` and a short Vabamorf commit, such as `Vabamorf a1defeb`). Hovering the icon shows the full commit. `./dist/sonastik --version` prints the same full commit. **Start Sõnastik** launches the service when it is installed and stopped. **Quit Sõnastik** closes the menu bar app and leaves the spelling process running. macOS may ask you to allow the login item under System Settings → General → Login Items.
+The menu bar then shows **ET** or **EN**. Open it and choose a language from the Spelling Set Up list. The first four are in the menu. The rest are under **More**. The menu also says whether Sõnasõber is running and shows the installed version (`Version 1.0` and a short Vabamorf commit, such as `Vabamorf a1defeb`). Hovering the icon shows the full commit. `./dist/sonasober --version` prints the same full commit. **Start Sõnasõber** launches the service when it is installed and stopped. **Quit Sõnasõber** closes the menu bar app and leaves the spelling process running. macOS may ask you to allow the login item under System Settings → General → Login Items.
 
-The same language is in System Settings → Keyboard → Text Input → Spelling. Choose the Estonian entry whose vendor is Sonastik. The registration is language `et` and vendor `Sonastik`. macOS picks the exact label.
+The same language is in System Settings → Keyboard → Text Input → Spelling. Choose the Estonian entry whose vendor is Sonasober. The registration is language `et` and vendor `Sonasober`. macOS picks the exact label.
 
 In TextEdit, type `raamtukogu`. It is underlined, and the first suggestion is `raamatukogu`. The same word works in Notes, Safari, and Chrome. A window that is already open can keep the dictionary it started with; open a new window after switching. Signal keeps its own checker.
 
@@ -83,16 +83,16 @@ Hyphenated words, abbreviations, and URLs are still split into letter runs. `e-p
 
 - The language does not appear after install. Run `/System/Library/CoreServices/pbs -update`, then log out and back in.
 - macOS says the bundle is from an unidentified developer, or that it is damaged. Run `install-dev.sh` again. It clears `com.apple.quarantine` and signs the bundle ad hoc.
-- Startup messages are in Console.app. Filter on `ee.madisvain.estonianspeller`. The menu bar app uses `ee.madisvain.sonastik`.
-- The menu bar icon disappears after login. Allow Sõnastik under System Settings → General → Login Items, or open `~/Applications/Sonastik.app`.
+- Startup messages are in Console.app. Filter on `ee.madisvain.estonianspeller`. The menu bar app uses `ee.madisvain.sonasober`.
+- The menu bar icon disappears after login. Allow Sõnasõber under System Settings → General → Login Items, or open `~/Applications/Sonasober.app`.
 
 ### Layout
 
-`vabamorf` is a submodule pinned to a known commit. The C API in `engine/shim/vabamorf_c.h` is the only surface the rest of the program uses. `sonastik` is Rust and links only that API. `service/` is the Swift spelling service and menu bar app. `website/` is the static sonastik.ee dictionary; see `website/README.md`.
+`vabamorf` is a submodule pinned to a known commit. The C API in `engine/shim/vabamorf_c.h` is the only surface the rest of the program uses. `sonasober` is Rust and links only that API. `service/` is the Swift spelling service and menu bar app. `website/` is the static sonastik.ee dictionary; see `website/README.md`.
 
 ## Eesti keeles
 
-Ehitus teeb universaalse teegi `libvabamorf.dylib`, käsureaprogrammi `sonastik`, teenuse `EstonianSpeller.service` ja rakenduse `Sonastik.app`. Teenus on taustarakendus ega ava oma akent. Menüüribal näitab rakendus **ET** või **EN** ja vahetab õigekirjakeelt. Pärast teenuse paigaldamist näitab süsteemiseadete loend eesti keelt pakkujalt Sonastik ning TextEdit, Notes, Safari ja Chrome tõmbavad vigased sõnad alla. Firefox ja Microsoft Word kasutavad oma kontrolli ega hakka seda teenust kasutama.
+Ehitus teeb universaalse teegi `libvabamorf.dylib`, käsureaprogrammi `sonasober`, teenuse `EstonianSpeller.service` ja rakenduse `Sonasober.app`. Teenus on taustarakendus ega ava oma akent. Menüüribal näitab rakendus **ET** või **EN** ja vahetab õigekirjakeelt. Pärast teenuse paigaldamist näitab süsteemiseadete loend eesti keelt pakkujalt Sonasober ning TextEdit, Notes, Safari ja Chrome tõmbavad vigased sõnad alla. Firefox ja Microsoft Word kasutavad oma kontrolli ega hakka seda teenust kasutama.
 
 Meie kood on litsentsiga LGPL-2.1-or-later. Vabamorfi litsents ja sõnastik on kirjas failis `NOTICE.md`.
 
@@ -101,8 +101,8 @@ Meie kood on litsentsiga LGPL-2.1-or-later. Vabamorfi litsents ja sõnastik on k
 Vaja on macOS 13 või uuemat, Xcode'i käsureatööriistu, CMake'i, Rusti stabiilset väljalaset ja [XcodeGeni](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
-git clone --recurse-submodules https://github.com/madisvain/sonastik-speller.git
-cd sonastik-speller
+git clone --recurse-submodules https://github.com/madisvain/sonasober.git
+cd sonasober
 ./scripts/build.sh
 ./scripts/check-words.sh
 ```
@@ -111,30 +111,30 @@ cd sonastik-speller
 
 `./scripts/build.sh` teeb kataloogi `dist/`:
 
-- `sonastik`, käsurea kontrollija
+- `sonasober`, käsurea kontrollija
 - `libvabamorf.dylib`, mootor (Apple Silicon ja Intel)
 - `et.dct`, õigekirjasõnastik
-- `LICENSE`, `NOTICE.md` ja `THIRD-PARTY.md` (litsentsiteated Rusti kastide kohta, mis on `sonastik`-i sisse lingitud)
+- `LICENSE`, `NOTICE.md` ja `THIRD-PARTY.md` (litsentsiteated Rusti kastide kohta, mis on `sonasober`-i sisse lingitud)
 - `EstonianSpeller.service`, taustal töötav õigekirjateenus
-- `Sonastik.app`, menüüriba lüliti
+- `Sonasober.app`, menüüriba lüliti
 - `install-dev.sh` ja `uninstall.sh`
 
 ### Sõna kontroll
 
 ```sh
-./dist/sonastik kõrgaridus
+./dist/sonasober kõrgaridus
 ```
 
-Esimene soovitus on `kõrgharidus`. `./dist/sonastik --version` trükib Vabamorfi commiti, millega teek kompileeriti.
+Esimene soovitus on `kõrgharidus`. `./dist/sonasober --version` trükib Vabamorfi commiti, millega teek kompileeriti.
 
-`sonastik` otsib sõnastikku selles järjekorras:
+`sonasober` otsib sõnastikku selles järjekorras:
 
 1. `--dict PATH`
 2. keskkonnamuutuja `VABAMORF_DICT`
 3. `et.dct` jooksvas kataloogis
-4. `et.dct` `sonastik` binaari kõrval
+4. `et.dct` `sonasober` binaari kõrval
 
-Ehitus kopeerib sõnastiku `dist/sonastik` kõrvale, nii et ülaltoodud käsk lisateed ei vaja. Puuduv sõnastik trükib vea ja lõpetab olekuga 1. Valesti kirjutatud sõna on ikka õnnestunud käivitus: protsess lõpetab olekuga 0 ja trükib soovitused.
+Ehitus kopeerib sõnastiku `dist/sonasober` kõrvale, nii et ülaltoodud käsk lisateed ei vaja. Puuduv sõnastik trükib vea ja lõpetab olekuga 1. Valesti kirjutatud sõna on ikka õnnestunud käivitus: protsess lõpetab olekuga 0 ja trükib soovitused.
 
 ### Valmis ehitis
 
@@ -142,24 +142,24 @@ GitHub Actions ehitab sama `dist/` kataloogi iga pushi ja pull requesti peal. La
 
 ```sh
 xattr -dr com.apple.quarantine .
-./sonastik kõrgaridus
+./sonasober kõrgaridus
 ```
 
 Käsurea artefakt on kõige rohkem ad-hoc allkirjastatud ja ei ole notariseeritud. macOS võib hoiatada, et allalaaditud programm ei ole tuntud arendajalt. See hoiatus kaob allkirjastatud paigaldaja etapis. Karantiinilipu eemaldamisest piisab, et käsku käivitada.
 
 ### Õigekirjateenuse paigaldamine
 
-Teenusel ei ole akent ega dokiikooni. Allajoonimise ja soovituste menüü joonistab macOS. `Sonastik.app` on teine rakendus: menüüriba ikoon, mitte paigalduspakett. Pärast `./scripts/build.sh` käivita hoidlast:
+Teenusel ei ole akent ega dokiikooni. Allajoonimise ja soovituste menüü joonistab macOS. `Sonasober.app` on teine rakendus: menüüriba ikoon, mitte paigalduspakett. Pärast `./scripts/build.sh` käivita hoidlast:
 
 ```sh
 ./scripts/install-dev.sh
 ```
 
-GitHub Actions laadib üles ka artefakti `spelling-service`. Paki see lahti ja käivita selles kataloogis `./install-dev.sh`. Skript kopeerib `EstonianSpeller.service` praeguse kasutaja kausta `~/Library/Services/` ja `Sonastik.app` kausta `~/Applications/`, eemaldab karantiinilipu, allkirjastab koopia ad-hoc, kui kopeerimine allkirja lõhkus, ja palub macOS-il teenused uuesti üle vaadata. Administraatori parooli ei küsita. Süsteemi kausta `/Applications` ega kausta `/Library` ei kirjutata.
+GitHub Actions laadib üles ka artefakti `spelling-service`. Paki see lahti ja käivita selles kataloogis `./install-dev.sh`. Skript kopeerib `EstonianSpeller.service` praeguse kasutaja kausta `~/Library/Services/` ja `Sonasober.app` kausta `~/Applications/`, eemaldab karantiinilipu, allkirjastab koopia ad-hoc, kui kopeerimine allkirja lõhkus, ja palub macOS-il teenused uuesti üle vaadata. Administraatori parooli ei küsita. Süsteemi kausta `/Applications` ega kausta `/Library` ei kirjutata.
 
-Menüüribal on seejärel **ET** või **EN**. Ava see ja vali keel õigekirja seadistuse nimekirjast. Neli esimest on menüüs. Ülejäänud on alammenüüs **More**. Menüü ütleb ka, kas Sõnastik taustal töötab, ja näitab paigaldatud versiooni (`Version 1.0` ning Vabamorfi lühikest commiti, näiteks `Vabamorf a1defeb`). Ikooni kohal hoidmine näitab täielikku commiti. `./dist/sonastik --version` trükib sama täieliku commiti. **Start Sõnastik** käivitab teenuse, kui see on paigaldatud, aga seisab. **Quit Sõnastik** sulgeb menüüribal rakenduse ja jätab õigekirjaprotsessi tööle. macOS võib küsida luba sisselogimisüksusele: Süsteemi seaded → Üldine → Sisselogimisüksused.
+Menüüribal on seejärel **ET** või **EN**. Ava see ja vali keel õigekirja seadistuse nimekirjast. Neli esimest on menüüs. Ülejäänud on alammenüüs **More**. Menüü ütleb ka, kas Sõnasõber taustal töötab, ja näitab paigaldatud versiooni (`Version 1.0` ning Vabamorfi lühikest commiti, näiteks `Vabamorf a1defeb`). Ikooni kohal hoidmine näitab täielikku commiti. `./dist/sonasober --version` trükib sama täieliku commiti. **Start Sõnasõber** käivitab teenuse, kui see on paigaldatud, aga seisab. **Quit Sõnasõber** sulgeb menüüribal rakenduse ja jätab õigekirjaprotsessi tööle. macOS võib küsida luba sisselogimisüksusele: Süsteemi seaded → Üldine → Sisselogimisüksused.
 
-Sama keel on Süsteemi seaded → Klaviatuur → Tekstisisestus → Õigekiri. Vali eesti keele kirje, mille pakkuja on Sonastik. Registreeritud keel on `et` ja pakkuja `Sonastik`. Täpse sildi valib macOS.
+Sama keel on Süsteemi seaded → Klaviatuur → Tekstisisestus → Õigekiri. Vali eesti keele kirje, mille pakkuja on Sonasober. Registreeritud keel on `et` ja pakkuja `Sonasober`. Täpse sildi valib macOS.
 
 TextEditis kirjuta `raamtukogu`. Sõna tõmmatakse alla ja esimene soovitus on `raamatukogu`. Sama sõna töötab Notesis, Safaris ja Chromes. Juba avatud aken võib alles hoida sõnastiku, millega see algas. Pärast vahetamist ava uus aken. Signal kasutab oma kontrolli.
 
@@ -171,9 +171,9 @@ Sidekriipsuga sõnad, lühendid ja veebiaadressid jagatakse ikka tähejadadeks. 
 
 - Keel ei ilmu pärast paigaldamist. Käivita `/System/Library/CoreServices/pbs -update` ja logi välja ning tagasi sisse.
 - macOS ütleb, et pakett on tundmatult arendajalt või rikutud. Käivita `install-dev.sh` uuesti. See eemaldab `com.apple.quarantine` ja allkirjastab paketi ad-hoc.
-- Käivituslogid on rakenduses Console. Filtreeri `ee.madisvain.estonianspeller`. Menüüribal rakendus kasutab `ee.madisvain.sonastik`.
-- Menüüriba ikoon kaob pärast sisselogimist. Luba Sõnastik jaotises Süsteemi seaded → Üldine → Sisselogimisüksused või ava `~/Applications/Sonastik.app`.
+- Käivituslogid on rakenduses Console. Filtreeri `ee.madisvain.estonianspeller`. Menüüribal rakendus kasutab `ee.madisvain.sonasober`.
+- Menüüriba ikoon kaob pärast sisselogimist. Luba Sõnasõber jaotises Süsteemi seaded → Üldine → Sisselogimisüksused või ava `~/Applications/Sonasober.app`.
 
 ### Paigutus
 
-`vabamorf` on alammoodul, mis on kinnitatud kindlale commitile. C-liides failis `engine/shim/vabamorf_c.h` on ainus pind, mida ülejäänud programm kasutab. `sonastik` on kirjutatud Rustis ja seob end ainult selle liidesega. `service/` on Swiftis kirjutatud õigekirjateenus ja menüüriba rakendus. `website/` on staatiline sõnaraamat sonastik.ee; vaata faili `website/README.md`.
+`vabamorf` on alammoodul, mis on kinnitatud kindlale commitile. C-liides failis `engine/shim/vabamorf_c.h` on ainus pind, mida ülejäänud programm kasutab. `sonasober` on kirjutatud Rustis ja seob end ainult selle liidesega. `service/` on Swiftis kirjutatud õigekirjateenus ja menüüriba rakendus. `website/` on staatiline sõnaraamat sonastik.ee; vaata faili `website/README.md`.

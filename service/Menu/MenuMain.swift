@@ -5,7 +5,7 @@ import AppKit
 import os
 import ServiceManagement
 
-private let log = Logger(subsystem: "ee.madisvain.sonastik", category: "menu")
+private let log = Logger(subsystem: "ee.madisvain.sonasober", category: "menu")
 
 /// `NSMenuItem.representedObject` needs a class. `SpellServer` is a struct.
 private final class SpellServerBox: NSObject {
@@ -113,7 +113,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         presenceItem = presence
         menu.addItem(presence)
 
-        let start = NSMenuItem(title: "Start Sõnastik", action: #selector(startService), keyEquivalent: "")
+        let start = NSMenuItem(title: "Start Sõnasõber", action: #selector(startService), keyEquivalent: "")
         start.target = self
         start.isHidden = !status.canStart
         startItem = start
@@ -128,7 +128,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if SMAppService.mainApp.status == .requiresApproval {
             menu.addItem(.separator())
             let allow = NSMenuItem(
-                title: "Allow Sõnastik in Login Items",
+                title: "Allow Sõnasõber in Login Items",
                 action: #selector(openLoginItems),
                 keyEquivalent: "")
             allow.target = self
@@ -136,7 +136,7 @@ final class MenuController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit Sõnastik", action: #selector(quit), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit Sõnasõber", action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
         apply(status)

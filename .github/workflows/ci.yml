@@ -32,7 +32,7 @@ jobs:
         with:
           name: engine-macos
           path: |
-            dist/sonastik
+            dist/sonasober
             dist/libvabamorf.dylib
             dist/et.dct
             dist/LICENSE
@@ -45,7 +45,7 @@ jobs:
           name: spelling-service
           path: |
             dist/EstonianSpeller.service
-            dist/Sonastik.app
+            dist/Sonasober.app
             dist/install-dev.sh
             dist/uninstall.sh
           if-no-files-found: error

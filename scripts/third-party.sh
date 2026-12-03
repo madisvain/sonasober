@@ -1,6 +1,6 @@
 #!/bin/bash
 # Generate third-party license notices for the Rust crates linked into
-# dist/sonastik. The notices list every normal and build dependency of the two
+# dist/sonasober. The notices list every normal and build dependency of the two
 # macOS targets and embed the license texts shipped with those crates.
 # Usage: scripts/third-party.sh [output-file]
 set -euo pipefail
@@ -66,7 +66,7 @@ if missing:
 
 with open(out, "w", encoding="utf-8") as handle:
 	handle.write("# Third-party notices\n\n")
-	handle.write("The `sonastik` binary in this archive is statically linked with the following\n")
+	handle.write("The `sonasober` binary in this archive is statically linked with the following\n")
 	handle.write("Rust crates. Each crate carries the license shown next to it; the license texts\n")
 	handle.write("follow the list.\n\n")
 	handle.write("| Crate | Version | License |\n")
