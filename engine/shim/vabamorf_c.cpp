@@ -117,49 +117,107 @@ int vm_spell(vm_speller *speller, const char *word_utf8) {
 	}
 }
 
-int vm_suggest(vm_speller *speller, const char *word_utf8, char ***out, int *count) {
+static int reset_list(char ***out, int *count) {
 	if (out) {
 		*out = 0;
 	}
 	if (count) {
 		*count = 0;
 	}
-	if (!speller || !out || !count) {
+	return out && count ? 0 : -1;
+}
+
+/* Copies wide strings into a malloc'd UTF-8 list for vm_free_suggestions. */
+static int to_list(const CFSWStringArray &items, char ***out, int *count) {
+	INTPTR size = items.GetSize();
+	if (size < 0 || size > 100000) {
 		return -1;
 	}
+	if (size == 0) {
+		return 0;
+	}
+	char **list = static_cast<char **>(std::calloc(static_cast<size_t>(size), sizeof(char *)));
+	if (!list) {
+		return -1;
+	}
+	for (INTPTR index = 0; index < size; ++index) {
+		bool failed = false;
+		CFSAString utf8 = FSStrWtoA(items[index], FSCP_UTF8, &failed);
+		(void)failed;
+		const char *text = utf8;
+		list[index] = dup_cstr(text);
+		if (!list[index]) {
+			vm_free_suggestions(list, static_cast<int>(index));
+			return -1;
+		}
+	}
+	*out = list;
+	*count = static_cast<int>(size);
+	return 0;
+}
 
+int vm_suggest(vm_speller *speller, const char *word_utf8, char ***out, int *count) {
+	if (reset_list(out, count) != 0 || !speller) {
+		return -1;
+	}
 	try {
 		CFSWString wide;
 		if (widen(word_utf8, &wide) != 0) {
 			return -1;
 		}
-		CFSWStringArray suggestions = speller->ling.Suggest(wide, false);
-		INTPTR size = suggestions.GetSize();
-		if (size < 0 || size > 100000) {
-			return -1;
-		}
-		if (size == 0) {
-			return 0;
-		}
+		return to_list(speller->ling.Suggest(wide, false), out, count);
+	} catch (...) {
+		return -1;
+	}
+}
 
-		char **list = static_cast<char **>(std::calloc(static_cast<size_t>(size), sizeof(char *)));
-		if (!list) {
+int vm_analyze(vm_speller *speller, const char *word_utf8, char ***out, int *count) {
+	if (reset_list(out, count) != 0 || !speller) {
+		return -1;
+	}
+	try {
+		CFSWString wide;
+		if (widen(word_utf8, &wide) != 0) {
 			return -1;
 		}
-		for (INTPTR index = 0; index < size; ++index) {
-			bool failed = false;
-			CFSAString utf8 = FSStrWtoA(suggestions[index], FSCP_UTF8, &failed);
-			(void)failed;
-			const char *text = utf8;
-			list[index] = dup_cstr(text);
-			if (!list[index]) {
-				vm_free_suggestions(list, static_cast<int>(index));
-				return -1;
+		CFSArray<CMorphInfo> infos = speller->ling.Analyze(wide);
+		CFSWStringArray lines;
+		for (INTPTR index = 0; index < infos.GetSize(); ++index) {
+			const CMorphInfo &info = infos[index];
+			CFSWString pos;
+			if (info.m_cPOS) {
+				pos += info.m_cPOS;
 			}
+			lines.AddItem(info.m_szRoot + L"\t" + info.m_szEnding + L"\t" + info.m_szClitic
+				+ L"\t" + pos + L"\t" + info.m_szForm);
 		}
-		*out = list;
-		*count = static_cast<int>(size);
-		return 0;
+		return to_list(lines, out, count);
+	} catch (...) {
+		return -1;
+	}
+}
+
+int vm_synthesize(vm_speller *speller, const char *lemma_utf8, const char *pos_utf8,
+	const char *form_utf8, const char *hint_utf8, char ***out, int *count) {
+	if (reset_list(out, count) != 0 || !speller) {
+		return -1;
+	}
+	try {
+		CMorphInfo info;
+		CFSWString pos;
+		CFSWString hint;
+		if (widen(lemma_utf8, &info.m_szRoot) != 0 || widen(form_utf8, &info.m_szForm) != 0
+			|| widen(pos_utf8 ? pos_utf8 : "", &pos) != 0 || widen(hint_utf8 ? hint_utf8 : "", &hint) != 0) {
+			return -1;
+		}
+		info.m_cPOS = pos.IsEmpty() ? 0 : pos[0];
+		CFSArray<CMorphInfo> infos = speller->ling.Synthesize(info, hint);
+		CFSWStringArray words;
+		for (INTPTR index = 0; index < infos.GetSize(); ++index) {
+			const CMorphInfo &result = infos[index];
+			words.AddItem(result.m_szRoot + result.m_szEnding + result.m_szClitic);
+		}
+		return to_list(words, out, count);
 	} catch (...) {
 		return -1;
 	}

@@ -1,0 +1,22 @@
+bin.name = "sonasober"
+args = [
+    "--dict",
+    "et.dct",
+    "--analyze",
+    "raamatukokku",
+    "kirjutasime",
+    "puud",
+    "palkadele",
+    "raamtukogu",
+]
+status.code = 0
+stdout = """
+raamatukokku -- raamatukogu S adt
+kirjutasime -- kirjutama V sime
+puud -- puu S pl n; puud S sg n; puu S sg p
+palkadele -- palk S pl all
+raamtukogu -- tundmatu
+"""
+
+[fs]
+cwd = "."

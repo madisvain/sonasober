@@ -1,0 +1,49 @@
+bin.name = "sonasober"
+args = [
+    "--dict",
+    "et.dct",
+    "--forms",
+    "--hint",
+    "palga",
+    "palk",
+    "hästi",
+    "raamtukogu",
+]
+status.code = 0
+stdout = """
+palk S
+  sg n    palk
+  sg g    palga
+  sg p    palka
+  adt     palka
+  sg ill  palgasse
+  sg in   palgas
+  sg el   palgast
+  sg all  palgale
+  sg ad   palgal
+  sg abl  palgalt
+  sg tr   palgaks
+  sg ter  palgani
+  sg es   palgana
+  sg ab   palgata
+  sg kom  palgaga
+  pl n    palgad
+  pl g    palkade
+  pl p    palku, palkasid
+  pl ill  palkadesse
+  pl in   palkades
+  pl el   palkadest
+  pl all  palkadele
+  pl ad   palkadel
+  pl abl  palkadelt
+  pl tr   palkadeks
+  pl ter  palkadeni
+  pl es   palkadena
+  pl ab   palkadeta
+  pl kom  palkadega
+hästi D -- muutumatu
+raamtukogu -- tundmatu
+"""
+
+[fs]
+cwd = "."
