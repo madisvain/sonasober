@@ -43,15 +43,6 @@ fi
 app_dest="${HOME}/Applications"
 mkdir -p "${app_dest}"
 
-# The menu bar app was called Sonastik.app before the rename. Retire it.
-old_app="${app_dest}/Sonastik.app"
-if [[ -d "${old_app}" ]]; then
-	"${old_app}/Contents/MacOS/Sonastik" --unregister 2>/dev/null || true
-	pkill -x Sonastik 2>/dev/null || true
-	rm -rf "${old_app}"
-	echo "Removed the old ${old_app}"
-fi
-
 if pgrep -x Sonasober >/dev/null 2>&1; then
 	pkill -x Sonasober || true
 fi
